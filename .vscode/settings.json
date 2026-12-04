@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^\\(Get-Command git\\)\\.Source; git --version; git -C \"\\$PWD\" status$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

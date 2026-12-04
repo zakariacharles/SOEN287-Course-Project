@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: rsvpete
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 60 rsvp:app
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rsvpete-db
+          property: connectionString
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: FLASK_COOKIE_SECURE
+        value: "1"
+
+databases:
+  - name: rsvpete-db
+    databaseName: rsvpete
+    user: rsvpete
+    plan: free

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#14223b" />
+    <meta name="description" content="Sign in to your RSVPete organizer workspace." />
+    <title>{{ "Create account" if mode == "register" else "Sign in" }} — RSVPete</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div class="main-column auth-mode">
+        <main id="app-content" tabindex="-1">
+          <div class="auth-page">
+            <a class="auth-brand" href="{{ url_for('login') }}" aria-label="RSVPete home">
+              <span class="brand-lockup">
+                <img class="brand-wordmark" src="{{ url_for('static', filename='assets/rsvpete-logo.png') }}" alt="RSVPete" />
+                <img class="brand-p-web" src="{{ url_for('static', filename='assets/web-insignia.png') }}" alt="" />
+              </span>
+            </a>
+            <div class="auth-layout">
+              <section class="auth-card">
+                <p class="eyebrow">ORGANIZER ACCESS</p>
+                <h1>{{ "Create your account." if mode == "register" else "Welcome back." }}</h1>
+                <p class="auth-intro">
+                  {{ "Set up an account to start bringing your campus plans together." if mode == "register" else "Sign in to bring your campus plans together." }}
+                </p>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% for category, message in messages %}
+                    <div class="auth-notice {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+                  {% endfor %}
+                {% endwith %}
+                {% if mode == "register" %}
+                  <form class="auth-form" method="post" action="{{ url_for('register') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="field">
+                      <label for="auth-username">Username</label>
+                      <input id="auth-username" name="username" type="text" autocomplete="username" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]+" placeholder="campus_organizer" required />
+                    </div>
+                    <div class="field">
+                      <label for="auth-email">Email address</label>
+                      <input id="auth-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="organizer@example.edu" required />
+                    </div>
+                    <div class="field">
+                      <label for="auth-password">Password</label>
+                      <input id="auth-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required />
+                      <span class="field-hint">Use at least 12 characters.</span>
+                    </div>
+                    <div class="field">
+                      <label for="auth-password-confirmation">Confirm password</label>
+                      <input id="auth-password-confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="12" maxlength="128" required />
+                    </div>
+                    <button class="primary-button auth-submit" type="submit">Create account</button>
+                  </form>
+                  <p class="auth-footnote">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+                {% else %}
+                  <form class="auth-form" method="post" action="{{ url_for('login', next=request.args.get('next', '')) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="field">
+                      <label for="auth-identifier">Username or email</label>
+                      <input id="auth-identifier" name="identifier" type="text" autocomplete="username" placeholder="username or organizer@example.edu" required />
+                    </div>
+                    <div class="field">
+                      <label for="auth-password">Password</label>
+                      <input id="auth-password" name="password" type="password" autocomplete="current-password" maxlength="128" required />
+                    </div>
+                    <button class="primary-button auth-submit" type="submit">Sign in</button>
+                  </form>
+                  <p class="auth-footnote">New to RSVPete? <a href="{{ url_for('register') }}">Create an organizer account</a></p>
+                {% endif %}
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

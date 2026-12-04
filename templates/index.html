@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#14223b" />
+    <meta name="description" content="A friendly home for student event RSVPs." />
+    <title>RSVPete — Events, together</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Organizer navigation stays fixed while JavaScript swaps the page content. -->
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#events" aria-label="RSVPete home" data-action="go-view" data-view="events">
+          <img class="brand-compact-logo" src="{{ url_for('static', filename='assets/web-insignia.png') }}" alt="" />
+          <span class="brand-lockup">
+            <img class="brand-wordmark" src="{{ url_for('static', filename='assets/rsvpete-logo.png') }}" alt="" />
+            <img class="brand-p-web" src="{{ url_for('static', filename='assets/web-insignia.png') }}" alt="" />
+          </span>
+        </a>
+
+        <div class="workspace-label">YOUR WORKSPACE</div>
+        <nav class="side-nav">
+          <button class="nav-item is-active" data-action="go-view" data-view="events">
+            <span class="nav-icon" data-icon="calendar"></span><span>Events</span><span class="nav-count" id="nav-event-count">0</span>
+          </button>
+          <button class="nav-item" data-action="go-view" data-view="guests">
+            <span class="nav-icon" data-icon="users"></span><span>Guest list</span>
+          </button>
+          <button class="nav-item" data-action="go-view" data-view="create">
+            <span class="nav-icon" data-icon="plus"></span><span>Create event</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+        <div class="sidebar-note">
+          <div class="note-spark" data-icon="sparkles"></div>
+          <strong>One link. Less juggling.</strong>
+          <p>Share your invite and keep every RSVP in one place.</p>
+          <button class="text-link" data-action="go-view" data-view="create">Plan an event <span aria-hidden="true">↗</span></button>
+        </div>
+        <div class="profile-row">
+          <span class="profile-avatar" id="current-profile-avatar">D</span>
+          <span class="profile-copy"><strong id="current-profile-name">Demo organizer</strong><small id="current-profile-email">demo@rsvpete.local</small></span>
+        </div>
+      </aside>
+
+      <!-- Shared app frame: the header and footer wrap the active view rendered into app-content. -->
+      <div class="main-column">
+        <header class="topbar">
+          <div class="breadcrumb"><span>Workspace</span><span class="crumb-slash">/</span><strong id="breadcrumb-current">Events</strong></div>
+          <div class="topbar-right"><span class="demo-status"><span></span> Signed in</span><span class="top-user" id="current-user-label">{{ user.email }}</span><form class="signout-form" action="{{ url_for('logout') }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="signout-button" type="submit">Sign out</button></form><span class="top-avatar" id="current-user-avatar">{{ user.username[:1]|upper }}</span></div>
+        </header>
+        <!-- render() replaces this one element when the user changes screens. -->
+        <main id="app-content" tabindex="-1"></main>
+        <footer class="app-footer"><span>RSVPete</span><span>Made for good plans and good people.</span><span class="local-badge"><span></span> Saved on this device</span></footer>
+      </div>
+    </div>
+    <!-- These empty layers are filled only when an action needs feedback or a page transition. -->
+    <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <div id="comic-transition" class="comic-transition" aria-hidden="true"></div>
+    <script>
+      window.RSVPETE_USER = {{ user|tojson }};
+      window.RSVPETE_ASSETS = {{ url_for('static', filename='assets/')|tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>
